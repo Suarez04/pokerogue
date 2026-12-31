@@ -24,3 +24,14 @@ IDs 1–1025 and recognized forms seen in the input. Forms absent from every arc
 Numbered variant paths and missing entries retain the existing loader. Palette-based variants can share a
 base texture and need visual testing. Verify front and back alignment, shinies, Mega and regional forms,
 fusions, doubles and transformations before relying on the preview. No save changes are required.
+
+## Battle rendering
+
+Modern mode applies linear filtering to matched sprite sheets. Rerun the converter after
+upgrading to add a transparent pixel around each frame. This prevents color leaking
+between adjacent frames when the camera scales the sheet.
+
+Arena lighting, distant scenery and move effects are processed once when each texture loads.
+Selected outdoor biomes have additional silhouettes and water reflections. Attack tiles use
+a clipped glow. The original animation sequences, timing, target coordinates and audio remain
+in place. Remove the sprites query parameter and reload to use the original rendering.

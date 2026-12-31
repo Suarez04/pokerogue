@@ -54,7 +54,7 @@ def atlas(data, target):
     png, meta = target.with_suffix(".png"), target.with_suffix(".json")
     if png.exists() and meta.exists():
         old = json.loads(meta.read_text())
-        if old["meta"]["sha256"] == digest:
+        if old["meta"]["sha256"] == digest and old["meta"].get("padding") == 1:
             return [f["duration"] for f in old["frames"].values()]
     with Image.open(io.BytesIO(data)) as gif:
         if gif.format != "GIF" or max(gif.size) > 1024 or gif.n_frames > 1024:
@@ -62,17 +62,17 @@ def atlas(data, target):
         size = tuple(max(1, round(x * min(1, 96 / max(gif.size)))) for x in gif.size)
         w, h = size
         cols = math.ceil(math.sqrt(gif.n_frames))
-        sheet = Image.new("RGBA", (cols*w, math.ceil(gif.n_frames/cols)*h))
+        sheet = Image.new("RGBA", (cols*(w+2), math.ceil(gif.n_frames/cols)*(h+2)))
         frames = {}
         for i, frame in enumerate(ImageSequence.Iterator(gif)):
-            x, y = i % cols * w, i // cols * h
+            x, y = i % cols * (w+2) + 1, i // cols * (h+2) + 1
             sheet.paste(frame.convert("RGBA").resize(size, Image.Resampling.LANCZOS), (x, y))
             frames[f"{i+1:04}.png"] = dict(frame=dict(x=x, y=y, w=w, h=h), rotated=False,
                 trimmed=False, sourceSize=dict(w=w, h=h), spriteSourceSize=dict(x=0, y=0, w=w, h=h),
                 duration=frame.info.get("duration") or 100)
     target.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(png)
-    meta.write_text(json.dumps(dict(frames=frames, meta=dict(image=png.name, sha256=digest,
+    meta.write_text(json.dumps(dict(frames=frames, meta=dict(image=png.name, sha256=digest, padding=1,
         size=dict(w=sheet.width, h=sheet.height)))))
     return [f["duration"] for f in frames.values()]
 

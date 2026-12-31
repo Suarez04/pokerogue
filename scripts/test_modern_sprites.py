@@ -37,7 +37,9 @@ class Conversion(unittest.TestCase):
             png = out / "1.png"
             with Image.open(png) as sheet:
                 self.assertEqual(sheet.getpixel((0, 0))[3], 0)
-                self.assertEqual(sheet.getpixel((10, 2)), (0, 255, 0, 255))
+                self.assertEqual(sheet.getpixel((9, 2))[3], 0)
+                self.assertEqual(sheet.getpixel((2, 2)), (255, 0, 0, 255))
+                self.assertEqual(sheet.getpixel((13, 3)), (0, 255, 0, 255))
             report = json.loads((out / "report.json").read_text())
             self.assertIn("2", report["missing"])
             self.assertEqual(len(report["errors"]), 6)

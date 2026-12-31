@@ -2,6 +2,7 @@ import "#app/polyfills"; // All polyfills MUST be loaded first for side effects
 import "#init/init-manifest"; // initializes the manifest, must be done *before* i18n is initialized due to being used for caching
 import "#app/i18n"; // Initializes i18n on import
 
+import { installModernRendering } from "#app/modern-rendering";
 import { enableTouchControlsOnQuadrupleTap, isMobile, preventDoubleTapZoom } from "#app/touch-controls";
 import { isBeta, isDev } from "#constants/app-constants";
 import { version } from "#package.json";
@@ -81,6 +82,7 @@ async function startGame(): Promise<void> {
     scene: [LoadingScene, BattleScene],
     version,
   });
+  installModernRendering(game);
   game.sound.pauseOnBlur = isMobile();
   initGlobalAssetManager(game);
   // Install audio debug tools

@@ -13,6 +13,7 @@
 
 import { timedEventManager } from "#app/global-event-manager";
 import { settings } from "#app/global-settings-manager";
+import { modernEnabled, registerLayer } from "#app/modern-rendering";
 import { hasExpSprite } from "#sprites/sprite-utils";
 import type {
   AnimSpec,
@@ -30,8 +31,6 @@ interface SpriteTimings {
   patterns: number[][];
 }
 
-const modernEnabled =
-  import.meta.env.DEV && new URLSearchParams(globalThis.location?.search).get("sprites") === "modern";
 const timings = import.meta.glob<SpriteTimings>("/modern/timings.json", {
   eager: true,
   import: "default",
@@ -52,6 +51,7 @@ export const TRAINER_SPRITE_ANIM: AnimSpec = { end: 128, frameRate: 24, repeat: 
  * @returns The asset requests needed for the image.
  */
 export function imageAsset(key: string, folder: string, filename = `${key}.png`): ImageAssetRequest[] {
+  registerLayer(key, folder);
   const eventReplacment = timedEventManager.getEventImageReplacement(key);
   if (eventReplacment) {
     folder = "events/replacements";
@@ -80,6 +80,7 @@ export function spritesheetAsset(
   size: number,
   filename = `${key}.png`,
 ): SpritesheetAssetRequest[] {
+  registerLayer(key, folder, true);
   const requests: SpritesheetAssetRequest[] = [
     {
       kind: "spritesheet",
@@ -111,6 +112,7 @@ export function spritesheetAsset(
  * @returns The asset requests needed for the atlas.
  */
 export function atlasAsset(key: string, folder: string, filenameRoot = key, anim?: AnimSpec): AtlasAssetRequest[] {
+  registerLayer(key, folder);
   if (folder) {
     folder += "/";
   }
@@ -158,6 +160,7 @@ export function pokemonAtlasAsset(
   const variant = atlasPath.includes("variant/") || /_[0-3]$/.test(atlasPath);
   const delays = modernEnabled && !variant && timings?.patterns[timings.ids[atlasPath]];
   if (delays && delays.length > 0) {
+    registerLayer(key, "modern");
     const root = `modern/${atlasPath}`;
     return {
       kind: "atlas",
