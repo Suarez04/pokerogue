@@ -77,6 +77,15 @@ def atlas(data, target):
     return [f["duration"] for f in frames.values()]
 
 
+def timing_index(manifest):
+    """Share identical animation schedules across sprite views."""
+    patterns = {}
+    ids = {}
+    for key, delays in manifest.items():
+        ids[key] = patterns.setdefault(tuple(delays), len(patterns))
+    return dict(ids=ids, patterns=list(patterns))
+
+
 def build(folder, out):
     names, manifest, errors = species(), {}, {}
     expected = {str(i) for i in range(1, 1026)}
@@ -106,6 +115,7 @@ def build(folder, out):
     out.mkdir(exist_ok=True, parents=True)
     (out / "report.json").write_text(json.dumps(dict(errors=errors, missing=missing), indent=2))
     (out / "manifest.json").write_text(json.dumps(manifest))
+    (out / "timings.json").write_text(json.dumps(timing_index(manifest), separators=(",", ":")))
     print(len(manifest), "atlases,", len(errors), "errors,", len(missing), "missing")
     return manifest
 

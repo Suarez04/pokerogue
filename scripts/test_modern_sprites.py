@@ -28,6 +28,9 @@ class Conversion(unittest.TestCase):
                                 z.writestr(f"{view}/{name}.gif", data.getvalue())
                     z.writestr(f"ani/{kind}/ani/ivysaur.gif", b"invalid")
             result = build(folder, out)
+            index = json.loads((out / "timings.json").read_text())
+            self.assertEqual(index["patterns"], [[60, 140]])
+            self.assertEqual(set(result), set(index["ids"]))
             for prefix in VIEWS.values():
                 for key in ("1", "6-mega-x", "2026", "1025", "479-wash"):
                     self.assertEqual(result[prefix + key], [60, 140])

@@ -18,6 +18,7 @@ Restart Vite after conversion. The optional positional argument replaces Downloa
 
 The manifest maps game paths to matching PNG and JSON pairs under modern/ and stores per-frame delays.
 The converter fits the full canvas within 96 pixels, keeps its aspect ratio and uses 100 ms for absent delays.
+The game reads modern/timings.json, which shares identical delay arrays across sprites.
 Check modern/report.json for unmapped names, conversion failures and missing views. Coverage uses
 IDs 1–1025 and recognized forms seen in the input. Forms absent from every archive are outside this check.
 Numbered variant paths and missing entries retain the existing loader. Palette-based variants can share a

@@ -25,10 +25,17 @@ import type {
 import { coerceArray } from "#utils/array";
 import { getCachedUrl } from "#utils/fetch-utils";
 
-const manifests = import.meta.glob<Record<string, number[]>>("/modern/manifest.json", {
+interface SpriteTimings {
+  ids: Record<string, number>;
+  patterns: number[][];
+}
+
+const modernEnabled =
+  import.meta.env.DEV && new URLSearchParams(globalThis.location?.search).get("sprites") === "modern";
+const timings = import.meta.glob<SpriteTimings>("/modern/timings.json", {
   eager: true,
   import: "default",
-});
+})["/modern/timings.json"];
 
 /** The animation every Pokémon sprite atlas gets. */
 export const POKEMON_SPRITE_ANIM: AnimSpec = { end: 400, frameRate: 10, repeat: -1 };
@@ -149,13 +156,8 @@ export function pokemonAtlasAsset(
   anim: AnimSpec | null = POKEMON_SPRITE_ANIM,
 ): AtlasAssetRequest {
   const variant = atlasPath.includes("variant/") || /_[0-3]$/.test(atlasPath);
-  const delays = manifests["/modern/manifest.json"]?.[atlasPath];
-  if (
-    import.meta.env.DEV
-    && !variant
-    && delays?.length
-    && new URLSearchParams(globalThis.location?.search).get("sprites") === "modern"
-  ) {
+  const delays = modernEnabled && !variant && timings?.patterns[timings.ids[atlasPath]];
+  if (delays && delays.length > 0) {
     const root = `modern/${atlasPath}`;
     return {
       kind: "atlas",
