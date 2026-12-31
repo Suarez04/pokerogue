@@ -10,6 +10,8 @@
  * Frames are named `0001.png` to `<end>.png`; missing frames are skipped.
  */
 export interface AnimSpec {
+  /** Optional frame delays in milliseconds. */
+  delays?: number[];
   /** The last frame number to look for */
   end: number;
   frameRate: number;

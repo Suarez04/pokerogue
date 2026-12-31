@@ -132,6 +132,11 @@ export class PhaserAssetStore implements AssetStore {
       end: spec.end,
     });
     console.warn = originalWarn;
+    if (spec.delays) {
+      frames.forEach((frame, index) => {
+        frame.duration = spec.delays?.[index] ?? 0;
+      });
+    }
     this.game.anims.create({ key, frames, frameRate: spec.frameRate, repeat: spec.repeat });
   }
 

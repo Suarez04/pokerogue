@@ -48,3 +48,8 @@ coverage
 # Script outputs
 *.csv
 game-data-output/*
+/.venv/
+/modern/
+modern-pokemon-sprites-*.zip
+sprite-coverage.json
+__pycache__/

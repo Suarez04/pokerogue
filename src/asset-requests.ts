@@ -25,6 +25,11 @@ import type {
 import { coerceArray } from "#utils/array";
 import { getCachedUrl } from "#utils/fetch-utils";
 
+const manifests = import.meta.glob<Record<string, number[]>>("/modern/manifest.json", {
+  eager: true,
+  import: "default",
+});
+
 /** The animation every Pokémon sprite atlas gets. */
 export const POKEMON_SPRITE_ANIM: AnimSpec = { end: 400, frameRate: 10, repeat: -1 };
 
@@ -144,6 +149,22 @@ export function pokemonAtlasAsset(
   anim: AnimSpec | null = POKEMON_SPRITE_ANIM,
 ): AtlasAssetRequest {
   const variant = atlasPath.includes("variant/") || /_[0-3]$/.test(atlasPath);
+  const delays = manifests["/modern/manifest.json"]?.[atlasPath];
+  if (
+    import.meta.env.DEV
+    && !variant
+    && delays?.length
+    && new URLSearchParams(globalThis.location?.search).get("sprites") === "modern"
+  ) {
+    const root = `modern/${atlasPath}`;
+    return {
+      kind: "atlas",
+      key,
+      textureUrl: `${root}.png`,
+      atlasUrl: `${root}.json`,
+      anim: anim ? { ...anim, end: delays.length, delays } : undefined,
+    };
+  }
   if (experimental) {
     experimental = hasExpSprite(key);
   }
