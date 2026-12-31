@@ -24,12 +24,12 @@ class Conversion(unittest.TestCase):
                 with ZipFile(folder / f"modern-pokemon-sprites-{kind}.zip", "w") as z:
                     for view in VIEWS:
                         if ("shiny" in view) == (kind == "shiny"):
-                            for name in ("bulbasaur", "charizard-megax", "raichu-alola", "pecharunt", "unknown"):
+                            for name in ("bulbasaur", "charizard-megax", "raichu-alola", "pecharunt", "rotom-wash", "unknown"):
                                 z.writestr(f"{view}/{name}.gif", data.getvalue())
                     z.writestr(f"ani/{kind}/ani/ivysaur.gif", b"invalid")
             result = build(folder, out)
             for prefix in VIEWS.values():
-                for key in ("1", "6-mega-x", "2026", "1025"):
+                for key in ("1", "6-mega-x", "2026", "1025", "479-wash"):
                     self.assertEqual(result[prefix + key], [60, 140])
             png = out / "1.png"
             with Image.open(png) as sheet:

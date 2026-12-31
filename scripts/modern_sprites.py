@@ -27,6 +27,25 @@ def species():
         if number <= 1025:
             for form in ("mega", "mega-x", "mega-y", "primal", "gigantamax"):
                 names[slug + form.replace("-", "").replace("gigantamax", "gmax")] = f"{number}-{form}"
+    # Match alternate forms only when the registry specifies the sprite suffix.
+    keys = dict(re.findall(r'([A-Z_0-9]+) = "([a-z0-9-]+)"', (ROOT / "src/enums/species-form-key.ts").read_text()))
+    for source in (ROOT / "src/data/balance/species").glob("generation-*.ts"):
+        for block in source.read_text().split("SpeciesData[SpeciesId.")[1:]:
+            base = block.split("]", 1)[0].lower().replace("_", "")
+            if base not in names:
+                continue
+            for part in block.split("new PokemonForm({")[1:]:
+                fields = dict(re.findall(r'(formKey|formSpriteKey): ([^,]+),', part.split("})", 1)[0]))
+                token = fields.get("formSpriteKey", "null")
+                if token == "null":
+                    token = fields.get("formKey", "")
+                suffix = keys.get(token.removeprefix("SpeciesFormKey."), token.strip('"'))
+                if not re.fullmatch("[a-z0-9-]+", suffix):
+                    continue
+                label = suffix.replace("-", "")
+                if suffix in ("mega-original", "mega-curly", "mega-droopy", "mega-stretchy"):
+                    label = suffix[5:] + "mega"
+                names.setdefault(base + label, f"{names[base]}-{suffix}")
     return names
 
 
@@ -38,7 +57,7 @@ def atlas(data, target):
         if old["meta"]["sha256"] == digest:
             return [f["duration"] for f in old["frames"].values()]
     with Image.open(io.BytesIO(data)) as gif:
-        if gif.format != "GIF" or max(gif.size) > 1024 or gif.n_frames > 400:
+        if gif.format != "GIF" or max(gif.size) > 1024 or gif.n_frames > 1024:
             raise ValueError("unsupported GIF size, format or frame count")
         size = tuple(max(1, round(x * min(1, 96 / max(gif.size)))) for x in gif.size)
         w, h = size
@@ -64,7 +83,7 @@ def build(folder, out):
     for kind in ("normal", "shiny"):
         path = folder / f"modern-pokemon-sprites-{kind}.zip"
         with zipfile.ZipFile(path) as archive:
-            for entry in archive.infolist():
+            for entry in sorted(archive.infolist(), key=lambda item: Path(item.filename).stem.count("-")):
                 p = Path(entry.filename)
                 if p.parent.name not in VIEWS or p.suffix.lower() != ".gif" or p.name.startswith("."):
                     continue
